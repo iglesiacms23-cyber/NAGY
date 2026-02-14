@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nuestra Historia ❤️</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(#ffdde1,#ee9ca7);
+  text-align:center;
+  overflow-x:hidden;
+}
+
+h1{color:#7a003c;}
+
+.arbol img{
+  width:320px;
+  opacity:0;
+  animation:aparecer 3s forwards;
+}
+
+@keyframes aparecer{
+  to{opacity:1;transform:scale(1.05);}
+}
+
+.reloj{
+  font-size:22px;
+  color:#5a0030;
+}
+
+.corazon{
+  position:fixed;
+  top:-20px;
+  font-size:20px;
+  animation:caer linear forwards;
+}
+
+@keyframes caer{
+  to{transform:translateY(110vh);opacity:0;}
+}
+
+.album{
+  max-width:900px;
+  margin:40px auto;
+  background:rgba(255,255,255,.4);
+  border-radius:15px;
+  padding:20px;
+}
+
+.galeria{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:15px;
+}
+
+.galeria img{
+  width:100%;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌳 Nuestra Historia 🌳</h1>
+
+<div class="arbol">
+<img src="https://i.imgur.com/0Q9Z1Zm.png">
+</div>
+
+<div class="reloj" id="contador"></div>
+
+<audio controls autoplay loop>
+  <source src="YOKO.mp3" type="audio/mpeg">
+</audio>
+<p>🎧 YOKO – Álvaro Díaz</p>
+
+<div class="album">
+<h2>📸 Nuestro Álbum Compartido</h2>
+<input type="file" id="foto" accept="image/*">
+<div class="galeria" id="galeria"></div>
+</div>
+
+<script>
+// ❤️ Corazones
+setInterval(()=>{
+ let c=document.createElement("div");
+ c.className="corazon";
+ c.innerHTML="❤️";
+ c.style.left=Math.random()*innerWidth+"px";
+ c.style.animationDuration=(3+Math.random()*4)+"s";
+ document.body.appendChild(c);
+ setTimeout(()=>c.remove(),7000);
+},300);
+
+// ⏰ Contador (16 enero 11:40 PM)
+const inicio=new Date("2024-01-16T23:40:00");
+setInterval(()=>{
+ let d=new Date()-inicio;
+ let dias=Math.floor(d/86400000);
+ let h=Math.floor((d/3600000)%24);
+ let m=Math.floor((d/60000)%60);
+ let s=Math.floor((d/1000)%60);
+ document.getElementById("contador").innerText=
+ `${dias} días ${h}h ${m}m ${s}s juntos ❤️`;
+},1000);
+
+// 🔑 SUPABASE (PEGA TUS DATOS)
+const supabase = supabase.createClient(
+  "PEGA_AQUI_TU_PROJECT_URL",
+  "PEGA_AQUI_TU_ANON_KEY"
+);
+
+// 📸 Subir y mostrar fotos
+const input=document.getElementById("foto");
+const galeria=document.getElementById("galeria");
+
+input.addEventListener("change",async()=>{
+ const file=input.files[0];
+ if(!file) return;
+
+ const name=Date.now()+"_"+file.name;
+ await supabase.storage.from("fotos").upload(name,file);
+
+ const { data } = supabase
+   .storage.from("fotos")
+   .getPublicUrl(name);
+
+ const img=document.createElement("img");
+ img.src=data.publicUrl;
+ galeria.appendChild(img);
+});
+</script>
+
+</body>
+</html>
